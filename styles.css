@@ -278,7 +278,7 @@ a:hover,
 .sign-label {
     color: var(--muted);
     font-size: 12px;
-    line-height: 1.5;
+    line-height: 2;
     letter-spacing: 0.1em;
     text-transform: uppercase;
     padding-top: 4px;
@@ -286,7 +286,7 @@ a:hover,
 
 .sign-value {
     font-size: 16px;
-    line-height: 1.25;
+    line-height: 1;
     white-space: nowrap;
 }
 
@@ -294,8 +294,8 @@ a:hover,
 .sign-alt {
     display: block;
     font-size: 16px;
-    line-height: 1.25;
-    min-height: 20px;
+    line-height: 1;
+    min-height: 16px;
     min-height: 1lh;
     color: var(--muted);
     white-space: nowrap;
