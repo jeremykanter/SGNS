@@ -255,23 +255,24 @@ a:hover,
 .sign-label {
     color: var(--muted);
     font-size: 12px;
-    letter-spacing: 0.05em;
+    line-height: 1.5;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
+    padding-top: 4px;
 }
 
 .sign-value {
     font-size: 16px;
-    line-height: 1.4;
+    line-height: 1.25;
     white-space: nowrap;
 }
 
 /* The "(or B)" line. Always takes up one line, even when empty. */
 .sign-alt {
     display: block;
-    margin-top: -8px;
     font-size: 16px;
-    line-height: 1.4;
-    min-height: 22.4px;
+    line-height: 1.25;
+    min-height: 20px;
     min-height: 1lh;
     color: var(--muted);
     white-space: nowrap;
