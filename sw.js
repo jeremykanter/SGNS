@@ -1,0 +1,80 @@
+// SGNS: a simple app for looking up someone's sun and moon signs.
+// Copyright (C) 2025-2026 Jeremy Kanter
+// SPDX-License-Identifier: AGPL-3.0-or-later
+//
+// Service worker: caches the whole app on install so it works offline.
+// Bump VERSION whenever any of the files below change so that clients pick
+// up the new copies.
+
+const VERSION = "1";
+const CACHE = `sgns-${VERSION}`;
+
+const FILES = [
+    "./",
+    "index.html",
+    "styles.css",
+    "app.js",
+    "signs.js",
+    "wheel.js",
+    "manifest.webmanifest",
+    "favicon.ico",
+    "icons/icon-192.png",
+    "icons/icon-512.png",
+    "icons/apple-touch-icon.png",
+    "fonts/ibm-plex-mono-latin-400-normal.woff2",
+    "fonts/ibm-plex-mono-latin-ext-400-normal.woff2",
+    "vendor/swisseph/swisseph-browser.js",
+    "vendor/swisseph/swisseph.js",
+    "vendor/swisseph/swisseph.wasm",
+];
+
+self.addEventListener("install", (event) => {
+    event.waitUntil(
+        caches
+            .open(CACHE)
+            .then((cache) => cache.addAll(FILES.map((f) => new Request(f, { cache: "reload" }))))
+            .then(() => self.skipWaiting()),
+    );
+});
+
+self.addEventListener("activate", (event) => {
+    event.waitUntil(
+        caches
+            .keys()
+            .then((keys) =>
+                Promise.all(
+                    keys
+                        .filter((key) => key.startsWith("sgns-") && key !== CACHE)
+                        .map((key) => caches.delete(key)),
+                ),
+            )
+            .then(() => self.clients.claim()),
+    );
+});
+
+// Cache first, falling back to the network (and caching what comes back from
+// our own origin). Navigations fall back to the cached app shell.
+self.addEventListener("fetch", (event) => {
+    const { request } = event;
+    if (request.method !== "GET") return;
+    const url = new URL(request.url);
+    if (url.origin !== self.location.origin) return;
+
+    event.respondWith(
+        caches.match(request, { ignoreSearch: true }).then((cached) => {
+            if (cached) return cached;
+            return fetch(request)
+                .then((response) => {
+                    if (response.ok) {
+                        const copy = response.clone();
+                        caches.open(CACHE).then((cache) => cache.put(request, copy));
+                    }
+                    return response;
+                })
+                .catch((error) => {
+                    if (request.mode === "navigate") return caches.match("./");
+                    throw error;
+                });
+        }),
+    );
+});

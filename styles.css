@@ -1,0 +1,340 @@
+/*
+ * SGNS: a simple app for looking up someone's sun and moon signs.
+ * Copyright (C) 2025-2026 Jeremy Kanter
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+@font-face {
+    font-family: "IBM Plex Mono";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 400;
+    src: url(fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2");
+    unicode-range:
+        U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+        U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+        U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "IBM Plex Mono";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 400;
+    src: url(fonts/ibm-plex-mono-latin-ext-400-normal.woff2) format("woff2");
+    unicode-range:
+        U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+        U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+        U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+    --bg: #ffffff;
+    --panel: #f7f7f7;
+    --border: #e6e6e6;
+    --text: #000000;
+    --muted: #999999;
+    --accent: #000000;
+    --accent-hover: #0f0f0f;
+    --error: #ff3333;
+    --radius: 6px;
+    --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    /* Scroll wheel */
+    --item-h: 36px;
+    --visible-items: 5;
+
+    color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #000000;
+        --panel: #1a1a1a;
+        --border: #333333;
+        --text: #ffffff;
+        --muted: #999999;
+        --accent: #ffffff;
+        --accent-hover: #f0f0f0;
+        --error: #ff4d4d;
+    }
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.25;
+    -webkit-text-size-adjust: 100%;
+}
+
+button {
+    font: inherit;
+    color: inherit;
+}
+
+a,
+.link-button {
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--border);
+    text-underline-offset: 2px;
+}
+
+a:hover,
+.link-button:hover {
+    text-decoration-color: currentColor;
+}
+
+:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+}
+
+/* Layout: a single centered column filling the screen, spaced like the
+   original SwiftUI view. */
+.app {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 32px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    max-width: 400px;
+    margin: 0 auto;
+    padding: calc(40px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right))
+        calc(16px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));
+}
+
+.title {
+    margin: auto 0 0;
+    font-size: 28px;
+    font-weight: 400;
+    letter-spacing: 0.05em;
+}
+
+.title-button {
+    padding: 4px 8px;
+    background: none;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    -webkit-tap-highlight-color: transparent;
+}
+
+.title-button:active {
+    transform: scale(0.9);
+}
+
+/* Scroll wheel */
+.wheel {
+    position: relative;
+    display: flex;
+    width: 100%;
+    height: calc(var(--item-h) * var(--visible-items));
+    font-size: 16px;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+/* Selection band behind the centered row. */
+.wheel::before {
+    content: "";
+    position: absolute;
+    inset: calc(var(--item-h) * (var(--visible-items) - 1) / 2) 0 auto;
+    height: var(--item-h);
+    background: var(--panel);
+    border-radius: var(--radius);
+    pointer-events: none;
+}
+
+.wheel-col {
+    position: relative;
+    flex: 0 0 auto;
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-snap-type: y mandatory;
+    scrollbar-width: none;
+    padding-block: calc(var(--item-h) * (var(--visible-items) - 1) / 2);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 35%, #000 65%, transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 35%, #000 65%, transparent);
+    border-radius: var(--radius);
+    outline-offset: -2px;
+    cursor: grab;
+}
+
+.wheel-col::-webkit-scrollbar {
+    display: none;
+}
+
+.wheel-col.is-dragging {
+    scroll-snap-type: none;
+    cursor: grabbing;
+}
+
+.wheel-col[data-part="month"] {
+    flex: 1 1 auto;
+}
+
+.wheel-col[data-part="day"] {
+    width: 5ch;
+}
+
+.wheel-col[data-part="year"] {
+    width: 7ch;
+}
+
+.wheel-item {
+    height: var(--item-h);
+    line-height: var(--item-h);
+    padding: 0 8px;
+    text-align: center;
+    white-space: nowrap;
+    color: var(--muted);
+    scroll-snap-align: center;
+    cursor: pointer;
+}
+
+.wheel-item[hidden] {
+    display: none;
+}
+
+.wheel-item.is-selected {
+    color: var(--text);
+}
+
+/* Results */
+.signs {
+    display: flex;
+    gap: 16px;
+    width: 100%;
+}
+
+.sign {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+}
+
+.sign-icon {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.sign-label {
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.sign-value {
+    font-size: 16px;
+    line-height: 1.4;
+    text-wrap: balance;
+}
+
+.error {
+    margin: 0;
+    padding: 12px;
+    background: var(--panel);
+    border: 1px solid var(--error);
+    border-radius: var(--radius);
+    color: var(--error);
+}
+
+.footer {
+    margin-top: auto;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.5;
+    text-align: center;
+    text-wrap: balance;
+}
+
+.footer p {
+    margin: 0;
+}
+
+.link-button {
+    padding: 0;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: inherit;
+}
+
+/* About dialog */
+.about {
+    max-width: min(480px, calc(100vw - 40px));
+    max-height: calc(100dvh - 40px);
+    padding: 24px;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    line-height: 1.5;
+}
+
+.about::backdrop {
+    background: rgb(0 0 0 / 0.4);
+}
+
+.about-title {
+    margin: 0 0 12px;
+    font-size: 16px;
+    font-weight: 400;
+}
+
+.heading-divider {
+    height: 1px;
+    width: 24px;
+    background: var(--border);
+    margin: 0 0 12px;
+}
+
+.about p {
+    margin: 0 0 12px;
+}
+
+.about form {
+    margin: 0;
+    text-align: right;
+}
+
+.close-button {
+    padding: 8px 16px;
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+}
+
+.close-button:hover {
+    background: var(--accent-hover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .title-button {
+        transition: none;
+    }
+}
