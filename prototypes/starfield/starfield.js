@@ -30,13 +30,16 @@ export const STYLES = {
     tiles: "Tiles",
 };
 
+// Phones and tablets: the main way of pointing is a finger.
+const touchDevice = window.matchMedia("(pointer: coarse)");
+
 export const DEFAULTS = {
     style: "glints",
     palette: "auto", // A key of PALETTES, or "auto": mono in dark mode, paper in light
     pixelSize: 2, // CSS pixels per art pixel
     density: 0.15, // 0-1
     layers: 4, // 1-6
-    intensity: 0.51, // 0-1; what it affects depends on the style
+    intensity: 0.5, // 0-1; what it affects depends on the style
     seed: 699749859,
     motion: "auto", // "auto" follows prefers-reduced-motion; or "on", "off"
     movement: "locked", // "locked" to the art pixel grid, or "glide"
@@ -45,7 +48,9 @@ export const DEFAULTS = {
     twinkle: 0.5, // 0-1
     twinkleSpeed: 2,
     fps: 60, // Upper limit
-    parallax: 16, // CSS pixels the nearest layer shifts at full deflection
+    // CSS pixels the nearest layer shifts at full deflection. Tilting a phone
+    // needs a bigger shift than moving a mouse to be noticeable.
+    parallax: touchDevice.matches ? 32 : 16,
     smoothing: 0.5, // Seconds for parallax to mostly catch up
     invert: false,
 };
