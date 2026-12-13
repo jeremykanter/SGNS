@@ -6,7 +6,7 @@
 // Bump VERSION whenever any of the files below change so that clients pick
 // up the new copies.
 
-const VERSION = "4";
+const VERSION = "5";
 const CACHE = `sgns-${VERSION}`;
 
 const FILES = [
@@ -14,15 +14,17 @@ const FILES = [
     "index.html",
     "styles.css",
     "app.js",
+    "parallax.js",
     "signs.js",
+    "starfield.js",
     "wheel.js",
     "manifest.webmanifest",
     "favicon.ico",
     "icons/icon-192.png",
     "icons/icon-512.png",
     "icons/apple-touch-icon.png",
-    "fonts/ibm-plex-mono-latin-400-normal.woff2",
-    "fonts/ibm-plex-mono-latin-ext-400-normal.woff2",
+    "fonts/dm-mono-latin-400-normal.woff2",
+    "fonts/dm-mono-latin-ext-400-normal.woff2",
     "vendor/swisseph/swisseph-browser.js",
     "vendor/swisseph/swisseph.js",
     "vendor/swisseph/swisseph.wasm",

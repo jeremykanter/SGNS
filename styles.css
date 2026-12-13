@@ -5,11 +5,11 @@
  */
 
 @font-face {
-    font-family: "IBM Plex Mono";
+    font-family: "DM Mono";
     font-style: normal;
     font-display: swap;
     font-weight: 400;
-    src: url(fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2");
+    src: url(fonts/dm-mono-latin-400-normal.woff2) format("woff2");
     unicode-range:
         U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
         U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
@@ -17,15 +17,15 @@
 }
 
 @font-face {
-    font-family: "IBM Plex Mono";
+    font-family: "DM Mono";
     font-style: normal;
     font-display: swap;
     font-weight: 400;
-    src: url(fonts/ibm-plex-mono-latin-ext-400-normal.woff2) format("woff2");
+    src: url(fonts/dm-mono-latin-ext-400-normal.woff2) format("woff2");
     unicode-range:
         U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
         U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
-        U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+        U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 :root {
@@ -33,12 +33,12 @@
     --panel: #f7f7f7;
     --border: #e6e6e6;
     --text: #000000;
-    --muted: #999999;
+    --muted: #707070;
     --accent: #000000;
     --accent-hover: #0f0f0f;
     --error: #ff3333;
     --radius: 6px;
-    --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
     /* Scroll wheel */
     --item-h: 36px;
@@ -99,9 +99,18 @@ a:hover,
     outline-offset: 2px;
 }
 
+/* Fills the screen behind everything else. starfield.js adds the canvas. */
+.starfield {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    contain: strict;
+}
+
 /* Layout: a single centered column filling the screen, spaced like the
    original SwiftUI view. */
 .app {
+    position: relative; /* Above the starfield */
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -240,11 +249,7 @@ a:hover,
 .sign-icon {
     width: 24px;
     height: 24px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+    fill: currentColor;
 }
 
 .sign-label {

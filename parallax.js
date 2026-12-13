@@ -29,6 +29,7 @@ export function createParallaxInput({ onMove, onStatus = () => {} }) {
     const mustAsk = typeof Orientation?.requestPermission === "function";
 
     let state = !Orientation ? "unavailable" : mustAsk ? "ask" : "waiting";
+    let asking = false;
     let base = null;
     let lastEvent = 0;
     let lastMouse = -Infinity;
@@ -96,7 +97,8 @@ export function createParallaxInput({ onMove, onStatus = () => {} }) {
         // "waiting" (no readings yet) or "on"
         status: () => state,
         async requestTilt() {
-            if (!mustAsk) return;
+            if (!mustAsk || asking) return;
+            asking = true;
             try {
                 if ((await Orientation.requestPermission()) === "granted") {
                     // Listen afresh, now that it's allowed.
@@ -107,8 +109,12 @@ export function createParallaxInput({ onMove, onStatus = () => {} }) {
                     setState("denied");
                 }
             } catch (error) {
+                // Not called from a tap, so there's been no answer yet.
+                if (error.name === "NotAllowedError") return;
                 console.warn("Tilt permission failed:", error);
                 setState("denied");
+            } finally {
+                asking = false;
             }
         },
         destroy() {

@@ -46,12 +46,26 @@ Then open <http://localhost:4174/>.
 | `app.js`               | Starts the ephemeris and connects the picker to the results |
 | `signs.js`             | Sun and Moon sign logic                                     |
 | `wheel.js`             | Scroll wheel date picker built on CSS scroll snap           |
+| `starfield.js`         | Animated starfield background (WebGL2)                      |
+| `parallax.js`          | Moves the starfield with the mouse or device tilt           |
 | `sw.js`                | Service worker for offline use                              |
 | `manifest.webmanifest` | PWA manifest                                                |
 | `vendor/swisseph/`     | `@swisseph/browser` 1.6.0, copied unmodified from npm       |
-| `fonts/`               | IBM Plex Mono (SIL Open Font License)                       |
+| `fonts/`               | DM Mono (SIL Open Font License)                             |
 | `icons/`, `favicon.ico`| App icons                                                   |
-| `prototypes/starfield/`| Test page for a starfield background; not part of the app   |
+| `prototypes/starfield/`| Test page for trying out starfield styles and settings      |
+
+## Starfield
+
+`starfield.js` is one style from the test page in `prototypes/starfield/`, with
+its settings fixed and everything else removed. With the server running, open
+<http://localhost:4174/prototypes/starfield/> to try other styles, palettes and
+settings. The test page has its own copy of the drawing code, so changes there
+don't affect the app until they're carried over to `starfield.js`.
+
+The stars follow the mouse, or the tilt of a phone or tablet. iOS asks for
+permission to use tilt on the first tap. With reduced motion turned on, the
+stars are still.
 
 ## Deploying
 
@@ -101,5 +115,7 @@ Software Foundation, either version 3 of the License, or (at your option) any
 later version. See [LICENSE](LICENSE).
 
 The Swiss Ephemeris and `@swisseph/browser` are licensed under the AGPL-3.0
-(see `vendor/swisseph/LICENSE`). IBM Plex Mono is licensed under the SIL Open
-Font License 1.1 (see `fonts/OFL.txt`).
+(see `vendor/swisseph/LICENSE`). DM Mono is licensed under the SIL Open Font
+License 1.1 (see `fonts/OFL.txt`). The sun and moon icons are from
+[Phosphor Icons](https://phosphoricons.com), under the MIT License (see
+`icons/LICENSE-phosphor.txt`).

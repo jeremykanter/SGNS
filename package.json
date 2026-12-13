@@ -5,10 +5,10 @@
   "license": "AGPL-3.0-or-later",
   "scripts": {
     "start": "python3 -m http.server 4174",
-    "vendor": "cp node_modules/@swisseph/browser/dist/swisseph-browser.js node_modules/@swisseph/browser/dist/swisseph.js node_modules/@swisseph/browser/dist/swisseph.wasm node_modules/@swisseph/browser/LICENSE vendor/swisseph/ && cp node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2 node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-ext-400-normal.woff2 fonts/"
+    "vendor": "cp node_modules/@swisseph/browser/dist/swisseph-browser.js node_modules/@swisseph/browser/dist/swisseph.js node_modules/@swisseph/browser/dist/swisseph.wasm node_modules/@swisseph/browser/LICENSE vendor/swisseph/ && cp node_modules/@fontsource/dm-mono/files/dm-mono-latin-400-normal.woff2 node_modules/@fontsource/dm-mono/files/dm-mono-latin-ext-400-normal.woff2 fonts/"
   },
   "devDependencies": {
-    "@fontsource/ibm-plex-mono": "5.3.2",
+    "@fontsource/dm-mono": "5.3.1",
     "@swisseph/browser": "1.6.0"
   }
 }

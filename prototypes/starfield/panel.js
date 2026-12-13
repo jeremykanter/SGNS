@@ -4,7 +4,7 @@
 
 // The test page: builds the settings panel and connects it to the starfield.
 
-import { createParallaxInput } from "./parallax.js";
+import { createParallaxInput } from "../../parallax.js";
 import { PALETTES } from "./shaders.js";
 import { DEFAULTS, STYLES, createStarfield, resolvePalette } from "./starfield.js";
 
