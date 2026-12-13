@@ -9,6 +9,14 @@ const FULL_TILT = Math.sin((25 * Math.PI) / 180); // Tilt that counts as 1
 const RECENTER_SECONDS = 8;
 const MOUSE_HOLD_MS = 2000; // The mouse wins over tilt for this long
 
+// How far the screen is turned from the position the tilt sensor treats as
+// upright, in degrees. On iPads, screen.orientation.angle counts from landscape
+// while the sensor counts from portrait, which would swap the two axes. The
+// older window.orientation agrees with the sensor, so prefer it.
+function screenTurn() {
+    return window.orientation ?? window.screen.orientation?.angle ?? 0;
+}
+
 const clamp = (v) => Math.max(-1, Math.min(1, v));
 
 // `onMove(x, y)` gets each new position. `onStatus()` is called when the
@@ -60,7 +68,7 @@ export function createParallaxInput({ onMove, onStatus = () => {} }) {
         const gy = Math.sin(beta);
 
         // Turn from the device's axes to the screen's.
-        const turn = ((window.screen.orientation?.angle ?? 0) * Math.PI) / 180;
+        const turn = (screenTurn() * Math.PI) / 180;
         const x = gx * Math.cos(turn) + gy * Math.sin(turn);
         const y = gy * Math.cos(turn) - gx * Math.sin(turn);
 
