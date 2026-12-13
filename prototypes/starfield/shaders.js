@@ -95,6 +95,7 @@ uniform vec2 uLayer[${MAX_LAYERS}]; // Per layer: cell size, base brightness
 uniform uint uSeed;
 uniform float uTime;
 uniform float uDensity;
+uniform float uSparkles;        // Density of the larger sprites in Glints
 uniform float uTwinkle;
 uniform float uIntensity;
 uniform ivec2 uEvolve;          // Slow relative motion between cloud octaves
@@ -198,7 +199,7 @@ vec3 glints(vec3 col, int slot) {
     ivec2 p = layerPos(slot);
     ivec2 c = fdiv(p, CELL);
     uvec3 h = hash(c, 300u + uint(slot));
-    if (byteAt(h.y, 0) >= uDensity * 0.9) return col;
+    if (byteAt(h.y, 0) >= uSparkles * 0.9) return col;
 
     ivec2 at = MARGIN + ivec2(uvec2(h.x & 0xffffu, h.x >> 16u) % uint(CELL - 2 * MARGIN));
     ivec2 d = abs(p - c * CELL - at);

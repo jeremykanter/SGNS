@@ -1,0 +1,84 @@
+<!doctype html>
+<!--
+    SGNS: a simple app for looking up someone's sun and moon signs.
+    Copyright (C) 2025-2026 Jeremy Kanter
+    SPDX-License-Identifier: AGPL-3.0-or-later
+    Source code: https://github.com/jeremykanter/SGNS
+
+    Test page for making the app's icons from the starfield.
+-->
+<html lang="en" data-tone="dark">
+    <head>
+        <meta charset="utf-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1, viewport-fit=cover"
+        />
+        <meta name="robots" content="noindex" />
+        <meta name="theme-color" content="#000000" />
+        <title>Starfield icon – SGNS</title>
+        <link rel="icon" href="../../favicon.ico" sizes="any" />
+        <link rel="stylesheet" href="../../styles.css" />
+        <link rel="stylesheet" href="../starfield/panel.css" />
+        <link rel="stylesheet" href="icon.css" />
+        <script type="module" src="icon.js"></script>
+    </head>
+    <body>
+        <main class="page">
+            <h1 class="page-title">Starfield icon</h1>
+            <p id="error" class="error" role="alert" hidden></p>
+
+            <section class="stage" aria-label="Icon">
+                <canvas
+                    id="main"
+                    class="icon main"
+                    width="512"
+                    height="512"
+                    tabindex="0"
+                    role="img"
+                    aria-label="Icon preview. Drag or use the arrow keys to move the stars."
+                ></canvas>
+                <p class="hint">Drag or use the arrow keys to move the stars.</p>
+            </section>
+
+            <section class="side" aria-label="Settings">
+                <fieldset>
+                    <legend>Fields</legend>
+                    <div id="candidates" class="candidates"></div>
+                    <div class="actions">
+                        <button id="generate" class="panel-button" type="button">
+                            Generate new fields
+                        </button>
+                    </div>
+                </fieldset>
+                <fieldset>
+                    <legend>Properties</legend>
+                    <div id="controls"></div>
+                    <div class="actions">
+                        <button id="center" class="panel-button" type="button">Re-center</button>
+                        <button id="app" class="panel-button" type="button">Match app</button>
+                        <button id="reset" class="panel-button" type="button">Reset</button>
+                        <button id="copy" class="panel-button" type="button">Copy settings</button>
+                    </div>
+                </fieldset>
+                <fieldset>
+                    <legend>Preview shape (exports are always square)</legend>
+                    <div id="shapes" class="choices shapes"></div>
+                </fieldset>
+            </section>
+
+            <section class="exports" aria-labelledby="exports-title">
+                <header>
+                    <h2 id="exports-title" class="page-title">Export</h2>
+                    <button id="zip" class="panel-button" type="button">Download all (.zip)</button>
+                </header>
+                <div id="sizes" class="sizes"></div>
+                <p class="hint">
+                    The zip has favicon.ico and an icons folder, named to match the
+                    app's files. favicon.ico contains the 16, 32 and 48px versions.
+                </p>
+            </section>
+            <span id="announce" class="visually-hidden" role="status"></span>
+        </main>
+    </body>
+</html>

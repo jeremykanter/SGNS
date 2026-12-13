@@ -57,6 +57,7 @@ Then open <http://localhost:4174/>.
 | `fonts/`               | DM Mono (SIL Open Font License)                             |
 | `icons/`, `favicon.ico`| App icons                                                   |
 | `prototypes/starfield/`| Test page for trying out starfield styles and settings      |
+| `prototypes/starfield-icon/` | Test page for making the app icons from the starfield |
 
 ## Starfield
 

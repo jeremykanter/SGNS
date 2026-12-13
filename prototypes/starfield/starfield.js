@@ -76,7 +76,24 @@ function hexToRgb(hex) {
     return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
 }
 
-function createWebGL(canvas) {
+// The shader's uPal: every colour of a palette, in a fixed order.
+export function paletteUniform({ bg, stars, accents, dust }) {
+    return new Float32Array([bg, ...stars, ...accents, ...dust].flatMap(hexToRgb));
+}
+
+// The shader's uLayer: the cell size and base brightness of each star layer.
+export function layerUniform(count) {
+    const data = new Float32Array(MAX_LAYERS * 2);
+    for (let i = 0; i < count; i++) {
+        const near = count === 1 ? 1 : i / (count - 1);
+        data[i * 2] = Math.round(11 + 15 * near);
+        data[i * 2 + 1] = 1.3 + 2.4 * near;
+    }
+    return data;
+}
+
+// Draws single frames. Also used by ../starfield-icon/.
+export function createWebGL(canvas) {
     const gl = canvas.getContext("webgl2", {
         alpha: false,
         antialias: false,
@@ -137,6 +154,7 @@ function createWebGL(canvas) {
             gl.uniform1ui(uniforms.uSeed ?? null, u.seed);
             gl.uniform1f(uniforms.uTime ?? null, u.time);
             gl.uniform1f(uniforms.uDensity ?? null, u.density);
+            gl.uniform1f(uniforms.uSparkles ?? null, u.sparkles ?? u.density);
             gl.uniform1f(uniforms.uTwinkle ?? null, u.twinkle);
             gl.uniform1f(uniforms.uIntensity ?? null, u.intensity);
             gl.uniform2i(uniforms.uEvolve ?? null, u.evolve[0], u.evolve[1]);
@@ -184,8 +202,8 @@ export function createStarfield(container, options = {}) {
 
     const offsets = new Int32Array(SLOTS * 4);
     const lastOffsets = new Int32Array(SLOTS * 4);
-    const layerInfo = new Float32Array(MAX_LAYERS * 2);
-    const paletteData = new Float32Array(30);
+    let layerInfo;
+    let paletteData;
     let lastTime = -1;
     let lastEvolve = 0;
 
@@ -226,16 +244,9 @@ export function createStarfield(container, options = {}) {
     function refresh() {
         measure();
         const palette = resolvePalette(opts.palette);
-        [palette.bg, ...palette.stars, ...palette.accents, ...palette.dust].forEach((hex, i) =>
-            paletteData.set(hexToRgb(hex), i * 3),
-        );
+        paletteData = paletteUniform(palette);
+        layerInfo = layerUniform(opts.layers);
         container.style.backgroundColor = palette.bg;
-
-        for (let i = 0; i < opts.layers; i++) {
-            const near = opts.layers === 1 ? 1 : i / (opts.layers - 1);
-            layerInfo[i * 2] = Math.round(11 + 15 * near); // Cell size
-            layerInfo[i * 2 + 1] = 1.3 + 2.4 * near; // Base brightness
-        }
 
         canvas.hidden = usesTiles();
         if (usesTiles()) {
