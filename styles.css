@@ -139,6 +139,7 @@ a:hover,
 .wheel {
     position: relative;
     display: flex;
+    justify-content: space-between;
     width: 100%;
     height: calc(var(--item-h) * var(--visible-items));
     font-size: 16px;
@@ -182,8 +183,8 @@ a:hover,
     cursor: grabbing;
 }
 
-.wheel-col[data-part="month"] {
-    flex: 1 1 auto;
+.wheel-col[data-part="month"] .wheel-item {
+    text-align: left;
 }
 
 .wheel-col[data-part="day"] {
@@ -249,7 +250,19 @@ a:hover,
 .sign-value {
     font-size: 16px;
     line-height: 1.4;
-    text-wrap: balance;
+    white-space: nowrap;
+}
+
+/* The "(or B)" line. Always takes up one line, even when empty. */
+.sign-alt {
+    display: block;
+    margin-top: -8px;
+    font-size: 16px;
+    line-height: 1.4;
+    min-height: 22.4px;
+    min-height: 1lh;
+    color: var(--muted);
+    white-space: nowrap;
 }
 
 .error {

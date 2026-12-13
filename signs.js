@@ -46,10 +46,6 @@ export function signForDay(swe, body, year, month, day) {
     return { primary: SIGNS[noonSign], alternate: SIGNS[otherSign] };
 }
 
-export function formatSign({ primary, alternate }) {
-    return alternate ? `${primary} (or ${alternate})` : primary;
-}
-
 // month is 1-12.
 export function getSigns(swe, year, month, day) {
     return {
