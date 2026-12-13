@@ -6,7 +6,7 @@
 // Bump VERSION whenever any of the files below change so that clients pick
 // up the new copies.
 
-const VERSION = "3";
+const VERSION = "4";
 const CACHE = `sgns-${VERSION}`;
 
 const FILES = [
@@ -59,6 +59,8 @@ self.addEventListener("fetch", (event) => {
     if (request.method !== "GET") return;
     const url = new URL(request.url);
     if (url.origin !== self.location.origin) return;
+    // Test pages aren't part of the app, and should always load fresh.
+    if (url.href.startsWith(new URL("prototypes/", self.registration.scope).href)) return;
 
     event.respondWith(
         caches.match(request, { ignoreSearch: true }).then((cached) => {

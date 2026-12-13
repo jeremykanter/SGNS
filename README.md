@@ -51,6 +51,7 @@ Then open <http://localhost:4174/>.
 | `vendor/swisseph/`     | `@swisseph/browser` 1.6.0, copied unmodified from npm       |
 | `fonts/`               | IBM Plex Mono (SIL Open Font License)                       |
 | `icons/`, `favicon.ico`| App icons                                                   |
+| `prototypes/starfield/`| Test page for a starfield background; not part of the app   |
 
 ## Deploying
 

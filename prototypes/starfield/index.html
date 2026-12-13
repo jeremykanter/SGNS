@@ -1,0 +1,94 @@
+<!doctype html>
+<!--
+    SGNS: a simple app for looking up someone's sun and moon signs.
+    Copyright (C) 2025-2026 Jeremy Kanter
+    SPDX-License-Identifier: AGPL-3.0-or-later
+    Source code: https://github.com/jeremykanter/SGNS
+
+    Test page for trying out pixel art starfield backgrounds.
+-->
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1, viewport-fit=cover"
+        />
+        <meta name="robots" content="noindex" />
+        <meta name="theme-color" content="#0b0a1a" />
+        <title>Starfield test – SGNS</title>
+        <link rel="icon" href="../../favicon.ico" sizes="any" />
+        <link rel="stylesheet" href="../../styles.css" />
+        <link rel="stylesheet" href="panel.css" />
+        <script type="module" src="panel.js"></script>
+    </head>
+    <body>
+        <div id="starfield" class="starfield"></div>
+
+        <!-- A still copy of SGNS, for judging legibility -->
+        <div id="preview" class="app preview" aria-hidden="true" inert hidden>
+            <div class="title"><span class="title-button">SGNS</span></div>
+            <div class="wheel preview-wheel">
+                <div><i>October</i><i>November</i><b>December</b><i>January</i><i>February</i></div>
+                <div><i>11</i><i>12</i><b>13</b><i>14</i><i>15</i></div>
+                <div><i>2024</i><i>2025</i><b>2026</b><i>2027</i><i>2028</i></div>
+            </div>
+            <div class="signs">
+                <div class="sign">
+                    <svg class="sign-icon" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="4" />
+                        <path
+                            d="M12 2v2M12 20v2M2 12h2M20 12h2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
+                        />
+                    </svg>
+                    <span class="sign-label">Sun</span>
+                    <span class="sign-value">Sagittarius</span>
+                </div>
+                <div class="sign">
+                    <svg class="sign-icon" viewBox="0 0 24 24">
+                        <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />
+                    </svg>
+                    <span class="sign-label">Moon</span>
+                    <span class="sign-value">Aquarius</span>
+                    <span class="sign-alt">(or Capricorn)</span>
+                </div>
+            </div>
+            <div class="footer">
+                <span class="link-button">About &amp; License</span>
+            </div>
+        </div>
+
+        <button id="panel-open" class="panel-open" type="button" aria-controls="panel" hidden>
+            Settings
+        </button>
+
+        <aside id="panel" class="panel" aria-labelledby="panel-title">
+            <header class="panel-header">
+                <h1 id="panel-title" class="panel-title">Starfield</h1>
+                <button id="panel-close" class="panel-button" type="button">
+                    Hide <kbd>H</kbd>
+                </button>
+            </header>
+            <form id="controls" class="controls">
+                <div id="tilt" class="notice" hidden>
+                    <span id="tilt-text"></span>
+                    <button id="tilt-button" class="panel-button" type="button">Enable tilt</button>
+                </div>
+                <p id="motion-note" class="notice" hidden>
+                    Your device asks for reduced motion, so the stars are still.
+                    Set Animation to Always to see them move.
+                </p>
+                <!-- panel.js adds the controls here -->
+            </form>
+            <footer class="panel-footer">
+                <div id="stats" class="stats"></div>
+                <div class="actions">
+                    <button id="new-seed" class="panel-button" type="button">New sky</button>
+                    <button id="reset" class="panel-button" type="button">Reset</button>
+                    <button id="copy" class="panel-button" type="button">Copy settings</button>
+                </div>
+                <span id="announce" class="visually-hidden" role="status"></span>
+            </footer>
+        </aside>
+    </body>
+</html>

@@ -1,0 +1,324 @@
+/*
+ * SGNS: a simple app for looking up someone's sun and moon signs.
+ * Copyright (C) 2025-2026 Jeremy Kanter
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+/* Loaded after ../../styles.css. Here light or dark comes from the chosen
+   palette rather than the system, so the text always suits the sky. */
+:root[data-tone="dark"] {
+    --bg: #000000;
+    --panel: #1a1a1a;
+    --border: #333333;
+    --text: #ffffff;
+    --muted: #999999;
+    color-scheme: dark;
+}
+
+:root[data-tone="light"] {
+    --bg: #ffffff;
+    --panel: #f7f7f7;
+    --border: #e6e6e6;
+    --text: #000000;
+    --muted: #707070;
+    color-scheme: light;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.starfield {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    contain: strict;
+}
+
+/* Mock SGNS content */
+.preview {
+    position: relative;
+}
+
+.preview-wheel > div {
+    position: relative;
+    flex: 1 1 0;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 35%, #000 65%, transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 35%, #000 65%, transparent);
+}
+
+.preview-wheel :is(i, b) {
+    display: block;
+    height: var(--item-h);
+    line-height: var(--item-h);
+    font: inherit;
+    line-height: var(--item-h);
+    text-align: center;
+    color: var(--muted);
+}
+
+.preview-wheel b {
+    color: var(--text);
+}
+
+/* Panel */
+.panel {
+    position: fixed;
+    top: calc(16px + env(safe-area-inset-top));
+    right: calc(16px + env(safe-area-inset-right));
+    display: flex;
+    flex-direction: column;
+    width: 320px;
+    max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.panel-header,
+.panel-footer {
+    padding: 12px 16px;
+}
+
+.panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+}
+
+.panel-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 400;
+}
+
+.panel-button,
+.panel-open {
+    min-height: 32px;
+    padding: 0 10px;
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+}
+
+.panel-button:hover,
+.panel-open:hover {
+    border-color: var(--muted);
+}
+
+.panel-open {
+    position: fixed;
+    top: calc(16px + env(safe-area-inset-top));
+    right: calc(16px + env(safe-area-inset-right));
+}
+
+.panel kbd {
+    margin-left: 4px;
+    font: inherit;
+    color: var(--muted);
+}
+
+.controls {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 16px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.notice {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 0 16px;
+    padding: 10px 12px;
+    background: var(--panel);
+    border-radius: var(--radius);
+}
+
+.notice .panel-button {
+    flex: none;
+}
+
+.controls fieldset {
+    margin: 0 0 20px;
+    padding: 0;
+    border: none;
+    min-width: 0;
+}
+
+.controls fieldset:last-child {
+    margin-bottom: 0;
+}
+
+.controls legend {
+    margin-bottom: 8px;
+    padding: 0;
+    color: var(--muted);
+}
+
+/* Option grids (radio buttons) */
+.choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.choices label {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+}
+
+.choices label:hover {
+    border-color: var(--muted);
+}
+
+.choices input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.choices label:has(:checked) {
+    background: var(--text);
+    border-color: var(--text);
+    color: var(--bg);
+}
+
+.choices label:has(:focus-visible) {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+}
+
+.swatch {
+    display: flex;
+    border: 1px solid var(--border);
+}
+
+.swatch span {
+    width: 6px;
+    height: 12px;
+}
+
+/* Sliders, menus and checkboxes */
+.row {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr) 56px;
+    align-items: center;
+    gap: 10px;
+    min-height: 32px;
+}
+
+.row output {
+    text-align: right;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.row select,
+.row input[type="checkbox"] {
+    grid-column: 2 / -1;
+}
+
+.row input {
+    margin: 0;
+    accent-color: var(--text);
+}
+
+.row input[type="range"] {
+    width: 100%;
+}
+
+.row input[type="checkbox"] {
+    justify-self: end;
+    width: 18px;
+    height: 18px;
+}
+
+.row select {
+    width: 100%;
+    min-height: 30px;
+    padding: 0 6px;
+    font: inherit;
+    color: inherit;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.row:has(:disabled) {
+    opacity: 0.4;
+}
+
+.panel-footer {
+    border-top: 1px solid var(--border);
+}
+
+.stats {
+    min-height: 2.5em;
+    margin-bottom: 10px;
+    color: var(--muted);
+    white-space: pre-line;
+}
+
+.actions {
+    display: flex;
+    gap: 6px;
+}
+
+.actions .panel-button {
+    flex: 1 1 auto;
+    white-space: nowrap;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+/* Phones: a sheet along the bottom that leaves the sky visible above it. */
+@media (max-width: 600px) {
+    .panel {
+        inset: auto 0 0;
+        width: auto;
+        max-height: 56dvh;
+        border-width: 1px 0 0;
+        border-radius: var(--radius) var(--radius) 0 0;
+    }
+
+    .panel-footer {
+        padding-bottom: calc(12px + env(safe-area-inset-bottom));
+    }
+
+    .panel-button,
+    .choices label,
+    .row {
+        min-height: 40px;
+    }
+
+    .panel-open {
+        min-height: 40px;
+    }
+
+    .panel kbd {
+        display: none;
+    }
+}
