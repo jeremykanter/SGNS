@@ -82,6 +82,21 @@ about.addEventListener("click", (event) => {
     if (!inside) about.close();
 });
 
+// Shortcuts that work wherever the focus is. The columns handle arrow keys
+// themselves once one is selected.
+window.addEventListener("keydown", (event) => {
+    if (about.open || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.key === "Escape") {
+        picker.setDate(today());
+    } else if (
+        event.key.startsWith("Arrow") &&
+        !$("picker").contains(document.activeElement)
+    ) {
+        event.preventDefault();
+        picker.focus();
+    }
+});
+
 try {
     const instance = new SwissEphemeris();
     await instance.init();

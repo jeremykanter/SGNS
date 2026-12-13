@@ -177,12 +177,35 @@ a:hover,
     overscroll-behavior: contain;
     scroll-snap-type: y mandatory;
     scrollbar-width: none;
-    padding-block: calc(var(--item-h) * (var(--visible-items) - 1) / 2);
     -webkit-mask-image: linear-gradient(to bottom, transparent, #000 35%, #000 65%, transparent);
     mask-image: linear-gradient(to bottom, transparent, #000 35%, #000 65%, transparent);
-    border-radius: var(--radius);
-    outline-offset: -2px;
+    outline: none; /* Shown around the centered row instead, below */
     cursor: grab;
+}
+
+/* Space for the first and last items to reach the center. This isn't on the
+   column itself because padding there would shift the sticky ring below. */
+.wheel-list {
+    padding-block: calc(var(--item-h) * (var(--visible-items) - 1) / 2);
+}
+
+/* Keyboard selection ring. Sticks to the centered row while the column scrolls
+   under it, and takes up no space of its own. */
+.wheel-col::before {
+    content: "";
+    position: sticky;
+    z-index: 1;
+    top: calc(var(--item-h) * (var(--visible-items) - 1) / 2);
+    display: block;
+    height: var(--item-h);
+    margin-bottom: calc(var(--item-h) * -1);
+    border-radius: var(--radius);
+    pointer-events: none;
+}
+
+.wheel-col:focus-visible::before {
+    outline: 2px solid var(--text);
+    outline-offset: -2px;
 }
 
 .wheel-col::-webkit-scrollbar {

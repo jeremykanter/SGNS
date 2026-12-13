@@ -4,6 +4,9 @@ A simple app for looking up someone's sun and moon signs. Spin the wheel to a
 birthdate and SGNS shows the Sun and Moon signs for that day. Tap the SGNS
 title to jump back to today.
 
+With a keyboard, the left and right arrows move between the month, day and year,
+the up and down arrows change the selected one, and Escape goes back to today.
+
 SGNS is a progressive web app built with plain HTML, CSS and JavaScript: no
 framework and no build step. It can be installed to a phone or desktop and
 works offline after the first visit. Everything is calculated locally in the

@@ -279,5 +279,10 @@ export function createDatePicker(container, { minYear, maxYear, value, onChange 
         }
     }).observe(container);
 
-    return { setDate, getDate };
+    return {
+        setDate,
+        getDate,
+        // Move keyboard focus to the first column.
+        focus: () => columns[order[0]].el.focus(),
+    };
 }
