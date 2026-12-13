@@ -8,7 +8,7 @@
 // option) any later version. See LICENSE for details.
 
 import { SwissEphemeris } from "./vendor/swisseph/swisseph-browser.js";
-import { getSigns, formatSign } from "./signs.js";
+import { getSigns } from "./signs.js";
 import { createDatePicker } from "./wheel.js";
 
 const MIN_YEAR = 1800;
@@ -27,8 +27,12 @@ let current = today();
 function render() {
     if (!swe) return;
     const { sun, moon } = getSigns(swe, current.year, current.month, current.day);
-    $("sun").textContent = formatSign(sun);
-    $("moon").textContent = formatSign(moon);
+    for (const [id, sign] of [["sun", sun], ["moon", moon]]) {
+        $(id).textContent = sign.primary;
+        // Left empty (but still taking up its line) when there's no
+        // alternate, so the layout doesn't shift while spinning the wheel.
+        $(`${id}-alt`).textContent = sign.alternate ? `(or ${sign.alternate})` : "";
+    }
 }
 
 const picker = createDatePicker($("picker"), {
