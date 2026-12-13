@@ -1,0 +1,134 @@
+<!doctype html>
+<!--
+    SGNS: a simple app for looking up someone's sun and moon signs.
+    Copyright (C) 2025-2026 Jeremy Kanter
+    SPDX-License-Identifier: AGPL-3.0-or-later
+    Source code: https://github.com/jeremykanter/SGNS
+-->
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1, viewport-fit=cover"
+        />
+        <meta name="color-scheme" content="light dark" />
+        <meta
+            name="theme-color"
+            content="#ffffff"
+            media="(prefers-color-scheme: light)"
+        />
+        <meta
+            name="theme-color"
+            content="#000000"
+            media="(prefers-color-scheme: dark)"
+        />
+        <meta
+            name="description"
+            content="Look up someone's sun and moon signs from their birthdate."
+        />
+        <meta name="apple-mobile-web-app-title" content="SGNS" />
+        <title>SGNS</title>
+        <link rel="manifest" href="manifest.webmanifest" />
+        <link rel="icon" href="favicon.ico" sizes="any" />
+        <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+        <link
+            rel="preload"
+            href="fonts/ibm-plex-mono-latin-400-normal.woff2"
+            as="font"
+            type="font/woff2"
+            crossorigin
+        />
+        <link rel="stylesheet" href="styles.css" />
+        <script type="module" src="app.js"></script>
+    </head>
+    <body>
+        <main class="app">
+            <h1 class="title">
+                <button
+                    id="today"
+                    class="title-button"
+                    type="button"
+                    title="Go to today"
+                >
+                    SGNS
+                </button>
+            </h1>
+
+            <div
+                id="picker"
+                class="wheel"
+                role="group"
+                aria-label="Birthdate"
+            ></div>
+
+            <section class="signs" aria-live="polite">
+                <div class="sign">
+                    <svg
+                        class="sign-icon"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                    >
+                        <circle cx="12" cy="12" r="4" />
+                        <path
+                            d="M12 2v2M12 20v2M2 12h2M20 12h2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
+                        />
+                    </svg>
+                    <span class="sign-label">Sun</span>
+                    <span id="sun" class="sign-value">&nbsp;</span>
+                </div>
+                <div class="sign">
+                    <svg
+                        class="sign-icon"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                    >
+                        <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />
+                    </svg>
+                    <span class="sign-label">Moon</span>
+                    <span id="moon" class="sign-value">&nbsp;</span>
+                </div>
+            </section>
+
+            <p id="error" class="error" role="alert" hidden></p>
+
+            <footer class="footer">
+                <p>
+                    Moon signs may not be completely accurate. For better
+                    accuracy, use a tool that takes into account the time and
+                    place of birth.
+                    <button id="about-open" class="link-button" type="button">
+                        About and license
+                    </button>
+                </p>
+            </footer>
+        </main>
+
+        <dialog id="about" class="about" aria-labelledby="about-title">
+            <h2 id="about-title" class="about-title">About</h2>
+            <div class="heading-divider"></div>
+            <p>
+                SGNS is a simple app for looking up someone's sun and moon
+                signs. When a sign changes during the selected date, both
+                signs are shown, with the one that covers more of the day
+                listed first.
+            </p>
+            <p>
+                Positions are calculated in your browser with the
+                <a href="https://www.astro.com/swisseph/" target="_blank" rel="noopener">Swiss Ephemeris</a>
+                by Astrodienst, via
+                <a href="https://github.com/swisseph-js/swisseph" target="_blank" rel="noopener">swisseph-js</a>.
+                Nothing you enter is stored or sent anywhere.
+            </p>
+            <p>
+                SGNS is free software, released under the
+                <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">GNU Affero General Public License v3</a>.
+                The source code is available on
+                <a href="https://github.com/jeremykanter/SGNS" target="_blank" rel="noopener">GitHub</a>.
+            </p>
+            <form method="dialog">
+                <button class="close-button" type="submit">Close</button>
+            </form>
+        </dialog>
+    </body>
+</html>

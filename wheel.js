@@ -1,0 +1,273 @@
+// SGNS: a simple app for looking up someone's sun and moon signs.
+// Copyright (C) 2025-2026 Jeremy Kanter
+// SPDX-License-Identifier: AGPL-3.0-or-later
+//
+// This program is free software: you can redistribute it and/or modify it
+// under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or (at your
+// option) any later version. See LICENSE for details.
+
+// A scroll wheel date picker built on CSS scroll snap. Each column is a
+// natively scrolling list; the selected item is whichever one is snapped to
+// the middle of the column.
+
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+function scrollBehavior(smooth) {
+    return smooth && !reducedMotion.matches ? "smooth" : "auto";
+}
+
+// One wheel column. `items` is an array of display strings; `onChange` is
+// called with the new index whenever the centered item changes.
+function createColumn({ part, label, items, onChange }) {
+    const el = document.createElement("div");
+    el.className = "wheel-col";
+    el.dataset.part = part;
+    el.tabIndex = 0;
+    el.setAttribute("role", "spinbutton");
+    el.setAttribute("aria-label", label);
+
+    const list = document.createElement("div");
+    list.className = "wheel-list";
+    list.setAttribute("aria-hidden", "true");
+    const itemEls = items.map((text, i) => {
+        const item = document.createElement("div");
+        item.className = "wheel-item";
+        item.textContent = text;
+        item.addEventListener("click", () => setIndex(i, true));
+        list.append(item);
+        return item;
+    });
+    el.append(list);
+
+    let index = 0;
+    let count = items.length; // Number of items currently shown (day column hides 29-31).
+
+    function itemHeight() {
+        return itemEls[0].offsetHeight || 1;
+    }
+
+    function reflect(i) {
+        itemEls[index]?.classList.remove("is-selected");
+        index = i;
+        itemEls[index].classList.add("is-selected");
+        el.setAttribute("aria-valuenow", String(index + 1));
+        el.setAttribute("aria-valuetext", items[index]);
+    }
+
+    function setIndex(i, smooth = false) {
+        i = Math.max(0, Math.min(count - 1, i));
+        const changed = i !== index;
+        reflect(i);
+        el.scrollTo({ top: i * itemHeight(), behavior: scrollBehavior(smooth) });
+        if (changed) onChange(i);
+    }
+
+    // Only show the first `n` items (used for the number of days in a month).
+    function setCount(n) {
+        count = n;
+        itemEls.forEach((item, i) => (item.hidden = i >= n));
+        el.setAttribute("aria-valuemax", String(n));
+        if (index > n - 1) setIndex(n - 1);
+    }
+
+    // Follow the user's scrolling live, so results update as the wheel spins.
+    let frame = 0;
+    el.addEventListener(
+        "scroll",
+        () => {
+            if (frame) return;
+            frame = requestAnimationFrame(() => {
+                frame = 0;
+                if (dragging) return;
+                const i = Math.max(
+                    0,
+                    Math.min(count - 1, Math.round(el.scrollTop / itemHeight())),
+                );
+                if (i !== index) {
+                    reflect(i);
+                    onChange(i);
+                }
+            });
+        },
+        { passive: true },
+    );
+
+    el.addEventListener("keydown", (event) => {
+        const steps = {
+            ArrowUp: -1,
+            ArrowDown: 1,
+            PageUp: -5,
+            PageDown: 5,
+        };
+        if (event.key in steps) {
+            setIndex(index + steps[event.key], true);
+        } else if (event.key === "Home") {
+            setIndex(0, true);
+        } else if (event.key === "End") {
+            setIndex(count - 1, true);
+        } else {
+            return;
+        }
+        event.preventDefault();
+    });
+
+    // Touch and trackpads scroll natively. Add click-and-drag for mice.
+    let dragging = false;
+    let dragStartY = 0;
+    let dragStartTop = 0;
+    let dragMoved = false;
+    el.addEventListener("pointerdown", (event) => {
+        if (event.pointerType !== "mouse" || event.button !== 0) return;
+        dragging = true;
+        dragMoved = false;
+        dragStartY = event.clientY;
+        dragStartTop = el.scrollTop;
+        el.classList.add("is-dragging");
+    });
+    window.addEventListener("pointermove", (event) => {
+        if (!dragging) return;
+        const dy = event.clientY - dragStartY;
+        if (Math.abs(dy) > 3) dragMoved = true;
+        el.scrollTop = dragStartTop - dy;
+    });
+    window.addEventListener("pointerup", () => {
+        if (!dragging) return;
+        dragging = false;
+        el.classList.remove("is-dragging");
+        if (dragMoved) {
+            setIndex(Math.round(el.scrollTop / itemHeight()), true);
+        }
+    });
+    // A drag that ends over an item shouldn't also count as a click on it.
+    el.addEventListener(
+        "click",
+        (event) => {
+            if (dragMoved) {
+                event.stopPropagation();
+                dragMoved = false;
+            }
+        },
+        true,
+    );
+
+    el.setAttribute("aria-valuemin", "1");
+    el.setAttribute("aria-valuemax", String(count));
+    reflect(0);
+
+    return {
+        el,
+        get index() {
+            return index;
+        },
+        setIndex,
+        setCount,
+    };
+}
+
+function daysInMonth(year, month) {
+    // month is 1-12; day 0 of the next month is the last day of this one.
+    return new Date(Date.UTC(year, month, 0)).getUTCDate();
+}
+
+// Build a month/day/year picker inside `container`. Dates are plain
+// { year, month, day } objects (month is 1-12), with no time or time zone.
+export function createDatePicker(container, { minYear, maxYear, value, onChange }) {
+    const locale = navigator.language;
+
+    const monthNames = Array.from({ length: 12 }, (_, m) =>
+        new Intl.DateTimeFormat(locale, { month: "long", timeZone: "UTC" }).format(
+            Date.UTC(2000, m, 1),
+        ),
+    );
+    const days = Array.from({ length: 31 }, (_, d) => String(d + 1));
+    const years = Array.from({ length: maxYear - minYear + 1 }, (_, y) =>
+        String(minYear + y),
+    );
+
+    // Several columns can change in one go (e.g. a shorter month also moves
+    // the day), so coalesce them into a single onChange call.
+    let pending = false;
+    const emit = () => {
+        if (pending) return;
+        pending = true;
+        queueMicrotask(() => {
+            pending = false;
+            onChange(getDate());
+        });
+    };
+
+    const columns = {
+        month: createColumn({
+            part: "month",
+            label: "Month",
+            items: monthNames,
+            onChange: () => {
+                syncDays();
+                emit();
+            },
+        }),
+        day: createColumn({ part: "day", label: "Day", items: days, onChange: emit }),
+        year: createColumn({
+            part: "year",
+            label: "Year",
+            items: years,
+            onChange: () => {
+                syncDays();
+                emit();
+            },
+        }),
+    };
+
+    function getDate() {
+        return {
+            year: minYear + columns.year.index,
+            month: columns.month.index + 1,
+            day: columns.day.index + 1,
+        };
+    }
+
+    function syncDays() {
+        const { year, month } = getDate();
+        columns.day.setCount(daysInMonth(year, month));
+    }
+
+    // Arrange the columns in the locale's usual order, e.g. "December 13, 2026"
+    // versus "13 December 2026".
+    const order = new Intl.DateTimeFormat(locale, {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+    })
+        .formatToParts(new Date(2000, 0, 2))
+        .map((p) => p.type)
+        .filter((t) => t in columns);
+    for (const part of ["month", "day", "year"]) {
+        if (!order.includes(part)) order.push(part);
+    }
+    container.append(...order.map((part) => columns[part].el));
+
+    function setDate({ year, month, day }, smooth = false) {
+        year = Math.max(minYear, Math.min(maxYear, year));
+        columns.year.setIndex(year - minYear, smooth);
+        columns.month.setIndex(month - 1, smooth);
+        syncDays();
+        columns.day.setIndex(day - 1, smooth);
+        emit();
+    }
+
+    setDate(value);
+
+    // Keep the selected items centered if the layout changes size, e.g. when
+    // the web font loads or the text size changes.
+    let height = container.offsetHeight;
+    new ResizeObserver(() => {
+        if (container.offsetHeight === height) return;
+        height = container.offsetHeight;
+        for (const column of Object.values(columns)) {
+            column.setIndex(column.index);
+        }
+    }).observe(container);
+
+    return { setDate, getDate };
+}
