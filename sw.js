@@ -6,7 +6,7 @@
 // Bump VERSION whenever any of the files below change so that clients pick
 // up the new copies.
 
-const VERSION = "8";
+const VERSION = "9";
 const CACHE = `sgns-${VERSION}`;
 
 const FILES = [
@@ -30,14 +30,27 @@ const FILES = [
     "vendor/swisseph/swisseph.wasm",
 ];
 
-self.addEventListener("install", (event) => {
-    event.waitUntil(
-        caches
-            .open(CACHE)
-            .then((cache) => cache.addAll(FILES.map((f) => new Request(f, { cache: "reload" }))))
-            .then(() => self.skipWaiting()),
-    );
-});
+// Get a fresh copy of a file. GitHub Pages sometimes serves empty files with a
+// 200 status after a deploy. None of ours are empty, so treat that as an error.
+async function download(file) {
+    const response = await fetch(new Request(file, { cache: "reload" }));
+    const { size } = await response.clone().blob();
+    if (!response.ok || size === 0) {
+        throw new Error(`Couldn't download ${file} (status ${response.status}, ${size} bytes)`);
+    }
+    return response;
+}
+
+// Nothing is saved unless every file downloads. If one doesn't, the install
+// fails, the previous version keeps working, and the browser tries again later.
+async function install() {
+    const responses = await Promise.all(FILES.map(download));
+    const cache = await caches.open(CACHE);
+    await Promise.all(FILES.map((file, i) => cache.put(file, responses[i])));
+    await self.skipWaiting();
+}
+
+self.addEventListener("install", (event) => event.waitUntil(install()));
 
 self.addEventListener("activate", (event) => {
     event.waitUntil(
