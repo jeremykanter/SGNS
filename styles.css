@@ -139,7 +139,6 @@ a:hover,
 .wheel {
     position: relative;
     display: flex;
-    justify-content: space-between;
     width: 100%;
     height: calc(var(--item-h) * var(--visible-items));
     font-size: 16px;
@@ -160,7 +159,10 @@ a:hover,
 
 .wheel-col {
     position: relative;
-    flex: 0 0 auto;
+    /* Each column starts at its content width and gets an equal share of the
+       leftover space, so the columns fill the wheel (bigger touch targets)
+       while the text stays evenly spaced. */
+    flex: 1 1 auto;
     height: 100%;
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -183,8 +185,13 @@ a:hover,
     cursor: grabbing;
 }
 
-.wheel-col[data-part="month"] .wheel-item {
+/* Align by position rather than date part, so any locale order works. */
+.wheel-col:first-child .wheel-item {
     text-align: left;
+}
+
+.wheel-col:last-child .wheel-item {
+    text-align: right;
 }
 
 .wheel-col[data-part="day"] {
@@ -283,9 +290,6 @@ a:hover,
     text-wrap: balance;
 }
 
-.footer p {
-    margin: 0;
-}
 
 .link-button {
     padding: 0;

@@ -95,10 +95,10 @@ function createColumn({ part, label, items, onChange }) {
 
     el.addEventListener("keydown", (event) => {
         const steps = {
-            ArrowUp: -1,
-            ArrowDown: 1,
-            PageUp: -5,
-            PageDown: 5,
+            ArrowUp: 1,
+            ArrowDown: -1,
+            PageUp: 5,
+            PageDown: -5,
         };
         if (event.key in steps) {
             setIndex(index + steps[event.key], true);
@@ -246,6 +246,16 @@ export function createDatePicker(container, { minYear, maxYear, value, onChange 
         if (!order.includes(part)) order.push(part);
     }
     container.append(...order.map((part) => columns[part].el));
+
+    // Left and right arrows move between columns, wrapping around.
+    container.addEventListener("keydown", (event) => {
+        const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+        const current = order.indexOf(event.target.dataset?.part);
+        if (!step || current < 0) return;
+        event.preventDefault();
+        const next = (current + step + order.length) % order.length;
+        columns[order[next]].el.focus();
+    });
 
     function setDate({ year, month, day }, smooth = false) {
         year = Math.max(minYear, Math.min(maxYear, year));
