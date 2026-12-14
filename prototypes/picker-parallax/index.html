@@ -1,0 +1,64 @@
+<!doctype html>
+<!--
+    SGNS: a simple app for looking up someone's sun and moon signs.
+    Copyright (C) 2025-2026 Jeremy Kanter
+    SPDX-License-Identifier: AGPL-3.0-or-later
+    Source code: https://github.com/jeremykanter/SGNS
+
+    Test page for moving the starfield with the date picker.
+-->
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1, viewport-fit=cover"
+        />
+        <meta name="robots" content="noindex" />
+        <meta name="theme-color" content="#000000" />
+        <title>Picker parallax test – SGNS</title>
+        <link rel="icon" href="../../favicon.ico" sizes="any" />
+        <link rel="stylesheet" href="../../styles.css" />
+        <link rel="stylesheet" href="../starfield/panel.css" />
+        <link rel="stylesheet" href="picker.css" />
+        <script type="module" src="picker.js"></script>
+    </head>
+    <body>
+        <div id="starfield" class="starfield"></div>
+
+        <main class="app">
+            <div class="title">
+                <button id="today" class="title-button" type="button" title="Go to today">
+                    SGNS
+                </button>
+            </div>
+            <div id="picker" class="wheel" role="group" aria-label="Date"></div>
+        </main>
+
+        <button id="panel-open" class="panel-open" type="button" aria-controls="panel" hidden>
+            Settings
+        </button>
+
+        <aside id="panel" class="panel" aria-labelledby="panel-title">
+            <header class="panel-header">
+                <h1 id="panel-title" class="panel-title">Picker parallax</h1>
+                <button id="panel-close" class="panel-button" type="button">
+                    Hide <kbd>H</kbd>
+                </button>
+            </header>
+            <form id="controls" class="controls">
+                <p id="motion-note" class="notice" hidden>
+                    Your device asks for reduced motion, so the stars are still.
+                </p>
+                <!-- picker.js adds the controls here -->
+            </form>
+            <footer class="panel-footer">
+                <div class="actions">
+                    <button id="reset" class="panel-button" type="button">Reset</button>
+                    <button id="copy" class="panel-button" type="button">Copy settings</button>
+                </div>
+                <span id="announce" class="visually-hidden" role="status"></span>
+            </footer>
+        </aside>
+    </body>
+</html>

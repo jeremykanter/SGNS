@@ -16,10 +16,27 @@ import { createDatePicker } from "./wheel.js";
 const MIN_YEAR = 1800;
 const MAX_YEAR = 2399;
 
+// On phones and tablets the stars follow the date picker. Set this to true to
+// follow the tilt of the device instead.
+const FOLLOW_TILT = false;
+
+// How far the nearest stars move right and down for each item a column scrolls,
+// in CSS pixels. Try out other values in prototypes/picker-parallax/.
+const PICKER_PARALLAX = {
+    month: { x: 4, y: 0 },
+    day: { x: 0, y: 1.5 },
+    year: { x: -1.5, y: 0 },
+};
+
 const $ = (id) => document.getElementById(id);
 
 const sky = createStarfield($("starfield"));
-if (sky) followTilt(createParallaxInput({ onMove: sky.setPointer }));
+const touchDevice = window.matchMedia("(pointer: coarse)").matches;
+const followPicker = sky && touchDevice && !FOLLOW_TILT;
+if (sky && !followPicker) {
+    const input = createParallaxInput({ onMove: sky.setPointer, tilt: FOLLOW_TILT });
+    if (FOLLOW_TILT) followTilt(input);
+}
 
 // iOS only lets the stars follow tilt with permission, which it only asks for
 // in response to a tap. Try right away in case it's already been given, then on
@@ -45,6 +62,20 @@ function today() {
 let swe = null;
 let current = today();
 
+// The stars start out centered on today, so they don't move as the app opens.
+const origin = { year: current.year - MIN_YEAR, month: current.month - 1, day: current.day - 1 };
+
+function moveSky(positions) {
+    let x = 0;
+    let y = 0;
+    for (const [part, shift] of Object.entries(PICKER_PARALLAX)) {
+        const distance = positions[part] - origin[part];
+        x += distance * shift.x;
+        y += distance * shift.y;
+    }
+    sky.setShift(x, y);
+}
+
 function render() {
     if (!swe) return;
     const { sun, moon } = getSigns(swe, current.year, current.month, current.day);
@@ -64,12 +95,33 @@ const picker = createDatePicker($("picker"), {
         current = date;
         render();
     },
+    onScroll: followPicker ? moveSky : undefined,
 });
 
 $("today").addEventListener("click", () => picker.setDate(today()));
 
 const about = $("about");
 $("about-open").addEventListener("click", () => about.showModal());
+
+// The dialog has to stay open until its exit animation finishes. CSS can do
+// that by itself, but not yet in every browser.
+async function closeAbout() {
+    if (about.classList.contains("is-closing")) return;
+    about.classList.add("is-closing");
+    const animations = about.getAnimations({ subtree: true });
+    await Promise.allSettled(animations.map((animation) => animation.finished));
+    about.close();
+}
+about.addEventListener("close", () => about.classList.remove("is-closing"));
+about.querySelector("form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    closeAbout();
+});
+// Escape, or the back button on Android
+about.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    closeAbout();
+});
 // Close when clicking the backdrop (outside the dialog's box).
 about.addEventListener("click", (event) => {
     if (event.target !== about) return;
@@ -79,7 +131,7 @@ about.addEventListener("click", (event) => {
         event.clientX <= r.right &&
         event.clientY >= r.top &&
         event.clientY <= r.bottom;
-    if (!inside) about.close();
+    if (!inside) closeAbout();
 });
 
 // Shortcuts that work wherever the focus is. The columns handle arrow keys

@@ -17,9 +17,25 @@ function scrollBehavior(smooth) {
     return smooth && !reducedMotion.matches ? "smooth" : "auto";
 }
 
+// A short vibration, like the click of a real wheel. Only Android browsers
+// support this. Safari doesn't, and on iOS there's no way to do the same thing
+// while scrolling. Browsers ignore it until the page has been tapped.
+const TICK_MS = 10;
+const TICK_GAP_MS = 40; // So spinning fast doesn't turn into one long buzz
+let lastTick = 0;
+
+function tick() {
+    if (!navigator.vibrate || !navigator.userActivation?.hasBeenActive) return;
+    const now = performance.now();
+    if (now - lastTick < TICK_GAP_MS) return;
+    lastTick = now;
+    navigator.vibrate(TICK_MS);
+}
+
 // One wheel column. `items` is an array of display strings; `onChange` is
-// called with the new index whenever the centered item changes.
-function createColumn({ part, label, items, onChange }) {
+// called with the new index whenever the centered item changes, and
+// `onScroll` with the position as it moves, including fractions between items.
+function createColumn({ part, label, items, onChange, onScroll }) {
     const el = document.createElement("div");
     el.className = "wheel-col";
     el.dataset.part = part;
@@ -42,6 +58,9 @@ function createColumn({ part, label, items, onChange }) {
 
     let index = 0;
     let count = items.length; // Number of items currently shown (day column hides 29-31).
+    // The last item to pass the center. Differs from `index` during a smooth
+    // scroll, which sets `index` before it starts moving.
+    let passed = 0;
 
     function itemHeight() {
         return itemEls[0].offsetHeight || 1;
@@ -59,7 +78,9 @@ function createColumn({ part, label, items, onChange }) {
         i = Math.max(0, Math.min(count - 1, i));
         const changed = i !== index;
         reflect(i);
-        el.scrollTo({ top: i * itemHeight(), behavior: scrollBehavior(smooth) });
+        const behavior = scrollBehavior(smooth);
+        if (behavior === "auto") passed = i; // Jumps don't tick.
+        el.scrollTo({ top: i * itemHeight(), behavior });
         if (changed) onChange(i);
     }
 
@@ -79,11 +100,17 @@ function createColumn({ part, label, items, onChange }) {
             if (frame) return;
             frame = requestAnimationFrame(() => {
                 frame = 0;
-                if (dragging) return;
-                const i = Math.max(
+                const position = Math.max(
                     0,
-                    Math.min(count - 1, Math.round(el.scrollTop / itemHeight())),
+                    Math.min(count - 1, el.scrollTop / itemHeight()),
                 );
+                const i = Math.round(position);
+                onScroll(position);
+                if (i !== passed) {
+                    passed = i;
+                    tick();
+                }
+                if (dragging) return;
                 if (i !== index) {
                     reflect(i);
                     onChange(i);
@@ -172,7 +199,14 @@ function daysInMonth(year, month) {
 
 // Build a month/day/year picker inside `container`. Dates are plain
 // { year, month, day } objects (month is 1-12), with no time or time zone.
-export function createDatePicker(container, { minYear, maxYear, value, onChange }) {
+//
+// `onScroll` is optional. It's called as the columns move with how far down
+// its list each one is: { year, month, day } again, but counting items from 0
+// and including fractions.
+export function createDatePicker(
+    container,
+    { minYear, maxYear, value, onChange, onScroll = () => {} },
+) {
     const locale = navigator.language;
 
     const monthNames = Array.from({ length: 12 }, (_, m) =>
@@ -197,21 +231,35 @@ export function createDatePicker(container, { minYear, maxYear, value, onChange 
         });
     };
 
+    const positions = { year: 0, month: 0, day: 0 };
+    const track = (part) => (position) => {
+        positions[part] = position;
+        onScroll({ ...positions });
+    };
+
     const columns = {
         month: createColumn({
             part: "month",
             label: "Month",
             items: monthNames,
+            onScroll: track("month"),
             onChange: () => {
                 syncDays();
                 emit();
             },
         }),
-        day: createColumn({ part: "day", label: "Day", items: days, onChange: emit }),
+        day: createColumn({
+            part: "day",
+            label: "Day",
+            items: days,
+            onScroll: track("day"),
+            onChange: emit,
+        }),
         year: createColumn({
             part: "year",
             label: "Year",
             items: years,
+            onScroll: track("year"),
             onChange: () => {
                 syncDays();
                 emit();

@@ -76,6 +76,11 @@ body {
     -webkit-text-size-adjust: 100%;
 }
 
+/* No bouncing at the ends of the page, or pulling down to refresh. */
+html {
+    overscroll-behavior: none;
+}
+
 button {
     font: inherit;
     color: inherit;
@@ -338,10 +343,40 @@ a:hover,
     border: 1px solid var(--border);
     border-radius: var(--radius);
     line-height: 1.5;
+    transition:
+        opacity 0.2s ease-out,
+        filter 0.2s ease-out,
+        scale 0.2s ease-out;
 }
 
 .about::backdrop {
     background: rgb(0 0 0 / 0.4);
+    transition: opacity 0.4s ease-out;
+}
+
+/* Opening starts from here... */
+@starting-style {
+    .about[open] {
+        opacity: 0;
+        filter: blur(16px);
+        scale: 0.95;
+    }
+
+    .about[open]::backdrop {
+        opacity: 0;
+    }
+}
+
+/* ...and closing ends here. app.js adds the class, then closes the dialog once
+   the transitions are done. */
+.about.is-closing {
+    opacity: 0;
+    filter: blur(16px);
+    scale: 1.05;
+}
+
+.about.is-closing::backdrop {
+    opacity: 0;
 }
 
 .about-title {
@@ -382,5 +417,15 @@ a:hover,
 @media (prefers-reduced-motion: reduce) {
     .title-button {
         transition: none;
+    }
+
+    /* Only fade */
+    .about {
+        transition-property: opacity;
+    }
+
+    .about.is-closing {
+        filter: none;
+        scale: none;
     }
 }

@@ -1,0 +1,36 @@
+/*
+ * SGNS: a simple app for looking up someone's sun and moon signs.
+ * Copyright (C) 2025-2026 Jeremy Kanter
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+/* Loaded after ../starfield/panel.css. Here the app is just the title and the
+   picker, kept clear of the panel while that's open. */
+.app {
+    justify-content: center;
+}
+
+.title {
+    margin: 0;
+}
+
+.travel {
+    margin: 0 0 4px;
+    color: var(--muted);
+}
+
+@media (min-width: 601px) and (max-width: 1120px) {
+    body:has(.panel:not([hidden])) .app {
+        max-width: none;
+        margin-right: 336px;
+    }
+}
+
+@media (max-width: 600px) {
+    body:has(.panel:not([hidden])) .app {
+        gap: 12px;
+        min-height: 44dvh;
+        padding-top: calc(12px + env(safe-area-inset-top));
+        padding-bottom: 12px;
+    }
+}

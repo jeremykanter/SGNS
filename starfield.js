@@ -352,5 +352,10 @@ export function createStarfield(container) {
             target[1] = y;
             if (!reducedMotion.matches) requestFrame();
         },
+        // Or move the stars directly: how far the nearest ones shift right and
+        // down, in CSS pixels. There's no limit, as the sky has no edges.
+        setShift(x, y) {
+            this.setPointer(-x / PARALLAX, -y / PARALLAX);
+        },
     };
 }

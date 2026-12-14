@@ -20,9 +20,10 @@ function screenTurn() {
 const clamp = (v) => Math.max(-1, Math.min(1, v));
 
 // `onMove(x, y)` gets each new position. `onStatus()` is called when the
-// result of `status()` may have changed.
-export function createParallaxInput({ onMove, onStatus = () => {} }) {
-    const Orientation = window.DeviceOrientationEvent;
+// result of `status()` may have changed. Set `tilt` to false to only follow
+// the mouse.
+export function createParallaxInput({ onMove, onStatus = () => {}, tilt = true }) {
+    const Orientation = tilt ? window.DeviceOrientationEvent : undefined;
     // iOS only allows tilt after asking, and only from a tap. Some other
     // browsers have this function too but may send readings without it, so
     // listen either way.
