@@ -210,7 +210,9 @@ a:hover,
 
 .wheel-col:focus-visible::before {
     outline: 2px solid var(--text);
-    outline-offset: -2px;
+    /* 1px inside the column. Columns aren't a whole number of pixels wide, and
+       Safari can cut up to 1px off the edge of one once it has scrolled. */
+    outline-offset: -3px;
 }
 
 .wheel-col::-webkit-scrollbar {
@@ -344,21 +346,22 @@ a:hover,
     border-radius: var(--radius);
     line-height: 1.5;
     transition:
-        opacity 0.2s ease-out,
-        filter 0.2s ease-out,
-        scale 0.2s ease-out;
+        opacity 0.2s ease-in-out,
+        filter 0.2s ease-in-out,
+        scale 0.2s ease-in-out;
+    transition-delay: 0.15s; /* The backdrop starts first, both ways */
 }
 
 .about::backdrop {
     background: rgb(0 0 0 / 0.4);
-    transition: opacity 0.4s ease-out;
+    transition: opacity 0.5s ease-in-out;
 }
 
 /* Opening starts from here... */
 @starting-style {
     .about[open] {
         opacity: 0;
-        filter: blur(4px);
+        filter: blur(8px);
         scale: 0.95;
     }
 
@@ -371,7 +374,7 @@ a:hover,
    the transitions are done. */
 .about.is-closing {
     opacity: 0;
-    filter: blur(4px);
+    filter: blur(8px);
     scale: 1.05;
 }
 

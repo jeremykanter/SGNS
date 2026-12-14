@@ -6,7 +6,7 @@
 // Bump VERSION whenever any of the files below change so that clients pick
 // up the new copies.
 
-const VERSION = "12";
+const VERSION = "13";
 const CACHE = `sgns-${VERSION}`;
 
 const FILES = [
@@ -22,6 +22,7 @@ const FILES = [
     "favicon.ico",
     "icons/icon-192.png",
     "icons/icon-512.png",
+    "icons/icon-maskable-512.png",
     "icons/apple-touch-icon.png",
     "fonts/dm-mono-latin-400-normal.woff2",
     "fonts/dm-mono-latin-ext-400-normal.woff2",
