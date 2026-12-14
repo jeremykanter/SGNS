@@ -358,7 +358,7 @@ a:hover,
 @starting-style {
     .about[open] {
         opacity: 0;
-        filter: blur(16px);
+        filter: blur(4px);
         scale: 0.95;
     }
 
@@ -371,7 +371,7 @@ a:hover,
    the transitions are done. */
 .about.is-closing {
     opacity: 0;
-    filter: blur(16px);
+    filter: blur(4px);
     scale: 1.05;
 }
 

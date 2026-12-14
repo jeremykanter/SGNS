@@ -23,9 +23,9 @@ const FOLLOW_TILT = false;
 // How far the nearest stars move right and down for each item a column scrolls,
 // in CSS pixels. Try out other values in prototypes/picker-parallax/.
 const PICKER_PARALLAX = {
-    month: { x: 4, y: 0 },
-    day: { x: 0, y: 1.5 },
-    year: { x: -1.5, y: 0 },
+    month: { x: -4, y: 0 },
+    day: { x: 0, y: 2 },
+    year: { x: -2, y: 0 },
 };
 
 const $ = (id) => document.getElementById(id);

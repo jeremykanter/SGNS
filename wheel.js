@@ -17,21 +17,6 @@ function scrollBehavior(smooth) {
     return smooth && !reducedMotion.matches ? "smooth" : "auto";
 }
 
-// A short vibration, like the click of a real wheel. Only Android browsers
-// support this. Safari doesn't, and on iOS there's no way to do the same thing
-// while scrolling. Browsers ignore it until the page has been tapped.
-const TICK_MS = 10;
-const TICK_GAP_MS = 40; // So spinning fast doesn't turn into one long buzz
-let lastTick = 0;
-
-function tick() {
-    if (!navigator.vibrate || !navigator.userActivation?.hasBeenActive) return;
-    const now = performance.now();
-    if (now - lastTick < TICK_GAP_MS) return;
-    lastTick = now;
-    navigator.vibrate(TICK_MS);
-}
-
 // One wheel column. `items` is an array of display strings; `onChange` is
 // called with the new index whenever the centered item changes, and
 // `onScroll` with the position as it moves, including fractions between items.
@@ -58,9 +43,6 @@ function createColumn({ part, label, items, onChange, onScroll }) {
 
     let index = 0;
     let count = items.length; // Number of items currently shown (day column hides 29-31).
-    // The last item to pass the center. Differs from `index` during a smooth
-    // scroll, which sets `index` before it starts moving.
-    let passed = 0;
 
     function itemHeight() {
         return itemEls[0].offsetHeight || 1;
@@ -78,9 +60,7 @@ function createColumn({ part, label, items, onChange, onScroll }) {
         i = Math.max(0, Math.min(count - 1, i));
         const changed = i !== index;
         reflect(i);
-        const behavior = scrollBehavior(smooth);
-        if (behavior === "auto") passed = i; // Jumps don't tick.
-        el.scrollTo({ top: i * itemHeight(), behavior });
+        el.scrollTo({ top: i * itemHeight(), behavior: scrollBehavior(smooth) });
         if (changed) onChange(i);
     }
 
@@ -104,13 +84,9 @@ function createColumn({ part, label, items, onChange, onScroll }) {
                     0,
                     Math.min(count - 1, el.scrollTop / itemHeight()),
                 );
-                const i = Math.round(position);
                 onScroll(position);
-                if (i !== passed) {
-                    passed = i;
-                    tick();
-                }
                 if (dragging) return;
+                const i = Math.round(position);
                 if (i !== index) {
                     reflect(i);
                     onChange(i);

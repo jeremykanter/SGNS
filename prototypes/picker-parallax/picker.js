@@ -40,9 +40,9 @@ const MAX_SMOOTHING = 2;
 
 // The same as PICKER_PARALLAX in app.js
 const defaults = () => ({
-    month: { direction: "right", strength: 4 },
-    day: { direction: "down", strength: 1.5 },
-    year: { direction: "left", strength: 1.5 },
+    month: { direction: "left", strength: 4 },
+    day: { direction: "down", strength: 2 },
+    year: { direction: "left", strength: 2 },
     smoothing: 0.5, // Seconds for the stars to mostly catch up
 });
 
