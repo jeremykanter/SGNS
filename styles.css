@@ -388,6 +388,12 @@ a:hover,
     font-weight: 400;
 }
 
+/* The title takes the focus when the dialog opens, instead of the first link.
+   That doesn't need showing, as there's nothing to do with it. */
+.about-title:focus-visible {
+    outline: none;
+}
+
 .heading-divider {
     height: 1px;
     width: 24px;

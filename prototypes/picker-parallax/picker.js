@@ -240,7 +240,8 @@ function setPanel(open) {
 $("panel-close").addEventListener("click", () => setPanel(false));
 $("panel-open").addEventListener("click", () => setPanel(true));
 document.addEventListener("keydown", (event) => {
-    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    // The picker uses the keys typed into it.
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
     if (event.key.toLowerCase() === "h" && event.target.tagName !== "SELECT") {
         setPanel($("panel").hidden);
     }

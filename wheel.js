@@ -17,10 +17,30 @@ function scrollBehavior(smooth) {
     return smooth && !reducedMotion.matches ? "smooth" : "auto";
 }
 
+const TYPING_PAUSE_MS = 1000; // After this long, typing starts over
+const SETTLE_MS = 150; // A column has stopped after this long without scrolling
+
+// For comparing typed text, ignoring case and accents.
+function simplify(text) {
+    return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+}
+
 // One wheel column. `items` is an array of display strings; `onChange` is
 // called with the new index whenever the centered item changes, and
 // `onScroll` with the position as it moves, including fractions between items.
-function createColumn({ part, label, items, onChange, onScroll }) {
+// Typing selects the first item that starts with what's been typed. Set
+// `numbered` to also allow typing an item's number, like 7 or 07 for July.
+// `onType` is called with the index of the typed item, even if it's hidden. The
+// last item is selected then.
+function createColumn({
+    part,
+    label,
+    items,
+    numbered = false,
+    onChange,
+    onScroll,
+    onType = () => {},
+}) {
     const el = document.createElement("div");
     el.className = "wheel-col";
     el.dataset.part = part;
@@ -59,6 +79,8 @@ function createColumn({ part, label, items, onChange, onScroll }) {
     function setIndex(i, smooth = false) {
         i = Math.max(0, Math.min(count - 1, i));
         const changed = i !== index;
+        following = false;
+        clearTimeout(settle);
         reflect(i);
         el.scrollTo({ top: i * itemHeight(), behavior: scrollBehavior(smooth) });
         if (changed) onChange(i);
@@ -73,7 +95,20 @@ function createColumn({ part, label, items, onChange, onScroll }) {
     }
 
     // Follow the user's scrolling live, so results update as the wheel spins.
+    // When setIndex scrolls the column, the items it passes don't count.
+    let following = false;
+    for (const type of ["wheel", "touchstart", "pointerdown"]) {
+        el.addEventListener(type, () => (following = true), { passive: true });
+    }
+
+    function follow(i) {
+        if (i === index) return;
+        reflect(i);
+        onChange(i);
+    }
+
     let frame = 0;
+    let settle = 0;
     el.addEventListener(
         "scroll",
         () => {
@@ -87,16 +122,52 @@ function createColumn({ part, label, items, onChange, onScroll }) {
                 onScroll(position);
                 if (dragging) return;
                 const i = Math.round(position);
-                if (i !== index) {
-                    reflect(i);
-                    onChange(i);
-                }
+                if (following) follow(i);
+                // Whatever it stops on is selected, even if it was scrolled
+                // some other way, such as by a screen reader.
+                clearTimeout(settle);
+                settle = setTimeout(() => {
+                    if (!dragging) follow(i);
+                }, SETTLE_MS);
             });
         },
         { passive: true },
     );
 
+    const typeable = items.map((text, i) => {
+        const number = String(i + 1);
+        return [simplify(text), ...(numbered ? [number, number.padStart(2, "0")] : [])];
+    });
+    let typed = "";
+    let typedAt = 0;
+
+    // Returns whether the key selected something.
+    function type(key, now) {
+        if (now - typedAt > TYPING_PAUSE_MS) typed = "";
+        typedAt = now;
+        // If nothing starts with all of it, start over from this key.
+        for (const text of [typed + simplify(key), simplify(key)]) {
+            const i = typeable.findIndex((options) =>
+                options.some((option) => option.startsWith(text)),
+            );
+            if (i < 0) continue;
+            typed = text;
+            setIndex(i, true);
+            onType(i);
+            return true;
+        }
+        typed = "";
+        return false;
+    }
+    el.addEventListener("blur", () => (typed = ""));
+
     el.addEventListener("keydown", (event) => {
+        // Keys that type something have a one-character name.
+        if ([...event.key].length === 1 && event.key !== " ") {
+            if (event.metaKey || event.ctrlKey || event.altKey) return;
+            if (type(event.key, event.timeStamp)) event.preventDefault();
+            return;
+        }
         const steps = {
             ArrowUp: 1,
             ArrowDown: -1,
@@ -112,6 +183,7 @@ function createColumn({ part, label, items, onChange, onScroll }) {
         } else {
             return;
         }
+        typed = "";
         event.preventDefault();
     });
 
@@ -213,11 +285,18 @@ export function createDatePicker(
         onScroll({ ...positions });
     };
 
+    // The day last picked, which may not exist in the current month. Scrolling
+    // or typing often passes through shorter months, and this brings it back.
+    // It also lets February 29 be typed before its year.
+    let chosenDay = value.day;
+    let syncing = false;
+
     const columns = {
         month: createColumn({
             part: "month",
             label: "Month",
             items: monthNames,
+            numbered: true,
             onScroll: track("month"),
             onChange: () => {
                 syncDays();
@@ -228,8 +307,13 @@ export function createDatePicker(
             part: "day",
             label: "Day",
             items: days,
+            numbered: true,
             onScroll: track("day"),
-            onChange: emit,
+            onChange: (i) => {
+                if (!syncing) chosenDay = i + 1;
+                emit();
+            },
+            onType: (i) => (chosenDay = i + 1),
         }),
         year: createColumn({
             part: "year",
@@ -253,7 +337,12 @@ export function createDatePicker(
 
     function syncDays() {
         const { year, month } = getDate();
-        columns.day.setCount(daysInMonth(year, month));
+        const count = daysInMonth(year, month);
+        syncing = true;
+        columns.day.setCount(count);
+        const i = Math.min(chosenDay, count) - 1;
+        if (columns.day.index !== i) columns.day.setIndex(i);
+        syncing = false;
     }
 
     // Arrange the columns in the locale's usual order, e.g. "December 13, 2026"
@@ -283,6 +372,7 @@ export function createDatePicker(
 
     function setDate({ year, month, day }, smooth = false) {
         year = Math.max(minYear, Math.min(maxYear, year));
+        chosenDay = day;
         columns.year.setIndex(year - minYear, smooth);
         columns.month.setIndex(month - 1, smooth);
         syncDays();
