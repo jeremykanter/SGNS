@@ -11,7 +11,7 @@ import { SwissEphemeris } from "./vendor/swisseph/swisseph-browser.js";
 import { createParallaxInput } from "./parallax.js";
 import { getSigns } from "./signs.js";
 import { createStarfield } from "./starfield.js";
-import { createDatePicker } from "./wheel.js";
+import { createDatePicker, isTyping } from "./wheel.js";
 
 const MIN_YEAR = 1800;
 const MAX_YEAR = 2399;
@@ -134,18 +134,20 @@ about.addEventListener("click", (event) => {
     if (!inside) closeAbout();
 });
 
-// Shortcuts that work wherever the focus is. The columns handle arrow keys
-// themselves once one is selected.
+// Shortcuts that work wherever the focus is. The columns handle arrow keys and
+// typing themselves once one is selected.
 window.addEventListener("keydown", (event) => {
     if (about.open || event.metaKey || event.ctrlKey || event.altKey) return;
     if (event.key === "Escape") {
         picker.setDate(today());
-    } else if (
-        event.key.startsWith("Arrow") &&
-        !$("picker").contains(document.activeElement)
-    ) {
+    } else if ($("picker").contains(document.activeElement)) {
+        return;
+    } else if (event.key.startsWith("Arrow")) {
         event.preventDefault();
         picker.focus();
+    } else if (isTyping(event)) {
+        event.preventDefault();
+        picker.type(event);
     }
 });
 

@@ -25,6 +25,13 @@ function simplify(text) {
     return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 }
 
+// Whether a keydown types a character, rather than being a shortcut or a key
+// like Tab. Those have longer names. Space is left for pressing buttons.
+export function isTyping(event) {
+    if (event.metaKey || event.ctrlKey || event.altKey) return false;
+    return [...event.key].length === 1 && event.key !== " ";
+}
+
 // One wheel column. `items` is an array of display strings; `onChange` is
 // called with the new index whenever the centered item changes, and
 // `onScroll` with the position as it moves, including fractions between items.
@@ -162,9 +169,7 @@ function createColumn({
     el.addEventListener("blur", () => (typed = ""));
 
     el.addEventListener("keydown", (event) => {
-        // Keys that type something have a one-character name.
-        if ([...event.key].length === 1 && event.key !== " ") {
-            if (event.metaKey || event.ctrlKey || event.altKey) return;
+        if (isTyping(event)) {
             if (type(event.key, event.timeStamp)) event.preventDefault();
             return;
         }
@@ -237,6 +242,7 @@ function createColumn({
         },
         setIndex,
         setCount,
+        type,
     };
 }
 
@@ -398,5 +404,13 @@ export function createDatePicker(
         getDate,
         // Move keyboard focus to the first column.
         focus: () => columns[order[0]].el.focus(),
+        // Start typing a date from outside the picker, given the first keydown.
+        // Numbers go to the first column and anything else to the month, which
+        // just gets the focus if the key doesn't match one.
+        type(event) {
+            const column = /\p{Nd}/u.test(event.key) ? columns[order[0]] : columns.month;
+            column.el.focus();
+            column.type(event.key, event.timeStamp);
+        },
     };
 }
