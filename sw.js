@@ -6,7 +6,7 @@
 // Bump VERSION whenever any of the files below change so that clients pick
 // up the new copies.
 
-const VERSION = "15";
+const VERSION = "16";
 const CACHE = `sgns-${VERSION}`;
 
 const FILES = [

@@ -1,7 +1,7 @@
 {
     "name": "SGNS",
     "short_name": "SGNS",
-    "description": "Look up someone's sun and moon signs from their birthdate.",
+    "description": "Look up someone's sun and moon signs from just their birthday. No time or birthplace needed.",
     "id": "./",
     "start_url": "./",
     "scope": "./",
